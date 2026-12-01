@@ -826,41 +826,136 @@ class PresenceController extends Controller
 
         try {
             $today = Carbon::today('Asia/Jakarta');
+            $todayStr = $today->format('Y-m-d');
+            $prefix = str_contains($email, '@') ? explode('@', $email)[0] : $email;
             $record = null;
+            $waktuRaw = null;
+            $statusRaw = 'Hadir';
+            $ketRaw = '';
+            $photo = '';
 
+            // 1. Cek sebagai Siswa (Student -> KehadiranSiswa / Attendance)
             $student = Student::whereRaw('LOWER(email) = ?', [$email])->first();
-            if ($student && !empty($student->nis)) {
-                $record = KehadiranSiswa::where('nis', $student->nis)
-                    ->whereDate('waktu_tap', $today)
-                    ->orderBy('waktu_tap', 'asc')
-                    ->first();
-            }
+            $nisCandidates = array_values(array_unique(array_filter([
+                $student?->nis,
+                $prefix,
+            ])));
 
-            if (!$record) {
-                $staff = User::whereRaw('LOWER(email) = ?', [$email])->first();
-                if ($staff) {
-                    $record = KehadiranGuruTu::where(function ($q) use ($staff, $email) {
-                        if (!empty($staff->nipy)) {
-                            $q->where('nipy', $staff->nipy);
-                        }
-                        $q->orWhereRaw('LOWER(nipy) = ?', [$email]);
+            if (!empty($nisCandidates)) {
+                $recSiswa = KehadiranSiswa::whereIn('nis', $nisCandidates)
+                    ->where(function ($q) use ($todayStr) {
+                        $q->whereDate('waktu_tap', $todayStr)
+                          ->orWhereDate('created_at', $todayStr);
                     })
-                    ->whereDate('waktu_tap', $today)
                     ->orderBy('waktu_tap', 'asc')
                     ->first();
+
+                if ($recSiswa) {
+                    $record = $recSiswa;
+                    $waktuRaw = $recSiswa->waktu_tap ?? $recSiswa->created_at;
+                    $statusRaw = $recSiswa->status ?: 'Hadir';
+                    $ketRaw = (string)($recSiswa->keterangan ?? '');
+                    $photo = (string)($recSiswa->photo ?? '');
                 }
             }
 
-            // Fallback prefix NIS jika email belum terdaftar di tabel students
-            if (!$record && str_contains($email, '@')) {
-                $nisFallback = explode('@', $email)[0];
-                $record = KehadiranSiswa::where('nis', $nisFallback)
-                    ->whereDate('waktu_tap', $today)
-                    ->orderBy('waktu_tap', 'asc')
-                    ->first();
+            if (!$record && $student) {
+                try {
+                    $attSiswa = \App\Models\Attendance::where('attendable_type', Student::class)
+                        ->where('attendable_id', $student->id)
+                        ->where(function ($q) use ($todayStr) {
+                            $q->whereDate('date', $todayStr)
+                              ->orWhereDate('created_at', $todayStr);
+                        })
+                        ->orderBy('created_at', 'asc')
+                        ->first();
+                    if ($attSiswa) {
+                        $record = $attSiswa;
+                        $waktuRaw = $attSiswa->created_at;
+                        $statusRaw = $attSiswa->status ?: 'Hadir';
+                        $ketRaw = (string)($attSiswa->remarks ?? '');
+                    }
+                } catch (\Throwable $ignored) {}
             }
 
+            // 2. Cek sebagai Guru / TU (User -> KehadiranGuruTu / Attendance / KehadiranGuru)
             if (!$record) {
+                $staff = User::whereRaw('LOWER(email) = ?', [$email])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$prefix . '@%'])
+                    ->first();
+
+                $idCandidates = array_values(array_unique(array_filter([
+                    $staff?->nipy,
+                    $staff?->email,
+                    $email,
+                    $prefix,
+                ])));
+
+                if (!empty($idCandidates)) {
+                    $recStaff = KehadiranGuruTu::where(function ($q) use ($idCandidates) {
+                        foreach ($idCandidates as $cand) {
+                            $q->orWhereRaw('LOWER(nipy) = ?', [strtolower((string)$cand)]);
+                        }
+                    })
+                    ->where(function ($q) use ($todayStr) {
+                        $q->whereDate('waktu_tap', $todayStr)
+                          ->orWhereDate('created_at', $todayStr);
+                    })
+                    ->orderBy('waktu_tap', 'asc')
+                    ->first();
+
+                    if ($recStaff) {
+                        $record = $recStaff;
+                        $waktuRaw = $recStaff->waktu_tap ?? $recStaff->created_at;
+                        $statusRaw = $recStaff->status ?: 'Hadir';
+                        $ketRaw = (string)($recStaff->keterangan ?? '');
+                        $photo = (string)($recStaff->photo ?? '');
+                    }
+                }
+
+                if (!$record && $staff) {
+                    try {
+                        $attStaff = \App\Models\Attendance::where('attendable_type', User::class)
+                            ->where('attendable_id', $staff->id)
+                            ->where(function ($q) use ($todayStr) {
+                                $q->whereDate('date', $todayStr)
+                                  ->orWhereDate('created_at', $todayStr);
+                            })
+                            ->orderBy('created_at', 'asc')
+                            ->first();
+                        if ($attStaff) {
+                            $record = $attStaff;
+                            $waktuRaw = $attStaff->created_at;
+                            $statusRaw = $attStaff->status ?: 'Hadir';
+                            $ketRaw = (string)($attStaff->remarks ?? '');
+                        }
+                    } catch (\Throwable $ignored) {}
+                }
+
+                if (!$record && !empty($idCandidates)) {
+                    try {
+                        $legStaff = \App\Models\KehadiranGuru::where(function ($q) use ($idCandidates) {
+                            foreach ($idCandidates as $cand) {
+                                $q->orWhereRaw('LOWER(nipy) = ?', [strtolower((string)$cand)]);
+                            }
+                        })
+                        ->where(function ($q) use ($todayStr) {
+                            $q->whereDate('waktu_tap', $todayStr)
+                              ->orWhereDate('created_at', $todayStr);
+                        })
+                        ->orderBy('waktu_tap', 'asc')
+                        ->first();
+                        if ($legStaff) {
+                            $record = $legStaff;
+                            $waktuRaw = $legStaff->waktu_tap ?? $legStaff->created_at;
+                            $statusRaw = $legStaff->status ?: 'Hadir';
+                            $ketRaw = (string)($legStaff->keterangan ?? '');
+                        }
+                    } catch (\Throwable $ignored) {}
+                }
+            }
+
+            if (!$record || !$waktuRaw) {
                 return response()->json([
                     'status'   => 'success',
                     'attended' => false,
@@ -868,10 +963,8 @@ class PresenceController extends Controller
                 ]);
             }
 
-            $waktu = Carbon::parse($record->waktu_tap)->timezone('Asia/Jakarta');
-            $ketRaw = (string)($record->keterangan ?? '');
+            $waktu = Carbon::parse($waktuRaw)->timezone('Asia/Jakarta');
             $ketLower = strtolower($ketRaw);
-            $photo = (string)($record->photo ?? '');
             $hasPhoto = $photo !== '' && $photo !== 'rfid_placeholder';
 
             if (preg_match('/\bvia\s+([A-Za-z0-9_-]+)/i', $ketRaw, $m)) {
@@ -901,7 +994,7 @@ class PresenceController extends Controller
                     'tanggal'         => $waktu->format('Y-m-d'),
                     'tanggal_display' => $tanggalDisplay,
                     'jam_masuk'       => $waktu->format('H:i:s'),
-                    'status'          => $record->status ?: 'Hadir',
+                    'status'          => $statusRaw,
                     'sumber'          => $sumber,
                     'keterangan'      => $ketRaw,
                 ],
