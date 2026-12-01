@@ -835,7 +835,11 @@ class PresenceController extends Controller
             $photo = '';
 
             // 1. Cek sebagai Siswa (Student -> KehadiranSiswa / Attendance)
-            $student = Student::whereRaw('LOWER(email) = ?', [$email])->first();
+            $student = null;
+            try {
+                $student = Student::where('nis', $prefix)->first();
+            } catch (\Throwable $ignored) {}
+
             $nisCandidates = array_values(array_unique(array_filter([
                 $student?->nis,
                 $prefix,
@@ -1014,11 +1018,15 @@ class PresenceController extends Controller
             ]);
         } catch (\Throwable $e) {
             \Log::error('Error getTodayByEmail: ' . $e->getMessage());
-            return response()->json([
+            $errResp = [
                 'status'   => 'success',
                 'attended' => false,
                 'data'     => null,
-            ]);
+            ];
+            if ($request->query('debug') === '1') {
+                $errResp['debug_error'] = $e->getMessage();
+            }
+            return response()->json($errResp);
         }
     }
 }
