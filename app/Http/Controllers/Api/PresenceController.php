@@ -956,11 +956,24 @@ class PresenceController extends Controller
             }
 
             if (!$record || !$waktuRaw) {
-                return response()->json([
+                $resp = [
                     'status'   => 'success',
                     'attended' => false,
                     'data'     => null,
-                ]);
+                ];
+                if ($request->query('debug') === '1') {
+                    $resp['debug'] = [
+                        'today'       => $todayStr,
+                        'email_query' => $email,
+                        'staff_found' => isset($staff) && $staff ? [
+                            'id' => $staff->id, 'name' => $staff->name, 'email' => $staff->email, 'nipy' => $staff->nipy, 'role' => $staff->role
+                        ] : null,
+                        'latest_guru_tu' => (isset($idCandidates) && !empty($idCandidates))
+                            ? KehadiranGuruTu::whereIn('nipy', $idCandidates)->orderBy('id', 'desc')->first(['id', 'nipy', 'waktu_tap', 'status', 'keterangan', 'created_at'])
+                            : null,
+                    ];
+                }
+                return response()->json($resp);
             }
 
             $waktu = Carbon::parse($waktuRaw)->timezone('Asia/Jakarta');
