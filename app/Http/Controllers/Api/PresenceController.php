@@ -805,4 +805,113 @@ class PresenceController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Endpoint server-to-server untuk BaknusClass:
+     * Mengambil ringkasan presensi masuk hari ini berdasarkan email (Siswa / Guru / TU).
+     */
+    public function getTodayByEmail(Request $request): JsonResponse
+    {
+        $expectedKey = env('BAKNUS_ATTEND_API_KEY', 'BAKNUS_ATTEND_SECRET');
+        $providedKey = $request->header('X-Attend-API-Key');
+        if (empty($providedKey) || !hash_equals((string)$expectedKey, (string)$providedKey)) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized'], 401);
+        }
+
+        $email = strtolower(trim((string)$request->query('email', '')));
+        if ($email === '') {
+            return response()->json(['status' => 'error', 'message' => 'Email wajib diisi'], 400);
+        }
+
+        try {
+            $today = Carbon::today('Asia/Jakarta');
+            $record = null;
+
+            $student = Student::whereRaw('LOWER(email) = ?', [$email])->first();
+            if ($student && !empty($student->nis)) {
+                $record = KehadiranSiswa::where('nis', $student->nis)
+                    ->whereDate('waktu_tap', $today)
+                    ->orderBy('waktu_tap', 'asc')
+                    ->first();
+            }
+
+            if (!$record) {
+                $staff = User::whereRaw('LOWER(email) = ?', [$email])->first();
+                if ($staff) {
+                    $record = KehadiranGuruTu::where(function ($q) use ($staff, $email) {
+                        if (!empty($staff->nipy)) {
+                            $q->where('nipy', $staff->nipy);
+                        }
+                        $q->orWhereRaw('LOWER(nipy) = ?', [$email]);
+                    })
+                    ->whereDate('waktu_tap', $today)
+                    ->orderBy('waktu_tap', 'asc')
+                    ->first();
+                }
+            }
+
+            // Fallback prefix NIS jika email belum terdaftar di tabel students
+            if (!$record && str_contains($email, '@')) {
+                $nisFallback = explode('@', $email)[0];
+                $record = KehadiranSiswa::where('nis', $nisFallback)
+                    ->whereDate('waktu_tap', $today)
+                    ->orderBy('waktu_tap', 'asc')
+                    ->first();
+            }
+
+            if (!$record) {
+                return response()->json([
+                    'status'   => 'success',
+                    'attended' => false,
+                    'data'     => null,
+                ]);
+            }
+
+            $waktu = Carbon::parse($record->waktu_tap)->timezone('Asia/Jakarta');
+            $ketRaw = (string)($record->keterangan ?? '');
+            $ketLower = strtolower($ketRaw);
+            $photo = (string)($record->photo ?? '');
+            $hasPhoto = $photo !== '' && $photo !== 'rfid_placeholder';
+
+            if (preg_match('/\bvia\s+([A-Za-z0-9_-]+)/i', $ketRaw, $m)) {
+                $sumber = 'Mesin RFID (' . $m[1] . ')';
+            } elseif (str_contains($ketLower, 'rfid') || str_contains($ketLower, 'mesin')) {
+                $sumber = 'Mesin RFID';
+            } elseif (str_contains($ketLower, 'bluetooth') || str_contains($ketLower, 'ble')) {
+                $sumber = 'Aplikasi BaknusAttend (Bluetooth BLE)';
+            } elseif (str_contains($ketLower, 'nfc') || str_contains($ketLower, 'kartu') || str_contains($ketLower, 'card')) {
+                $sumber = 'Aplikasi BaknusAttend (Tap Kartu)';
+            } elseif ($hasPhoto || str_contains($ketLower, 'selfie') || str_contains($ketLower, 'mandiri')) {
+                $sumber = 'Aplikasi BaknusAttend (Selfie)';
+            } else {
+                $sumber = 'Aplikasi BaknusAttend';
+            }
+
+            $months = [
+                1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+                7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+            ];
+            $tanggalDisplay = $waktu->format('d') . ' ' . ($months[(int)$waktu->format('n')] ?? $waktu->format('M')) . ' ' . $waktu->format('Y');
+
+            return response()->json([
+                'status'   => 'success',
+                'attended' => true,
+                'data'     => [
+                    'tanggal'         => $waktu->format('Y-m-d'),
+                    'tanggal_display' => $tanggalDisplay,
+                    'jam_masuk'       => $waktu->format('H:i:s'),
+                    'status'          => $record->status ?: 'Hadir',
+                    'sumber'          => $sumber,
+                    'keterangan'      => $ketRaw,
+                ],
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('Error getTodayByEmail: ' . $e->getMessage());
+            return response()->json([
+                'status'   => 'success',
+                'attended' => false,
+                'data'     => null,
+            ]);
+        }
+    }
 }

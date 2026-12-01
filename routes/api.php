@@ -50,6 +50,7 @@ Route::get('/user/image', [PresenceController::class, 'getUserImage']);
 Route::get('/dashboard-stats', [PresenceController::class, 'getDashboardStats']);
 Route::get('/user-stats', [PresenceController::class, 'getUserStats']);
 Route::get('/presence/unattended-emails', [PresenceController::class, 'getUnattendedEmails']);
+Route::get('/presence/today-by-email', [PresenceController::class, 'getTodayByEmail']);
 
 // Endpoint untuk Tap Kartu RFID (Mesin RFID / MPS1)
 Route::get('/attendance/tap', [AttendanceController::class, 'tap']);
