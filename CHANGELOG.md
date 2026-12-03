@@ -6,6 +6,14 @@ Aturan Versioning:
 
 ---
 
+## v1.5 (2026-12-03) — Minor Release
+**Kirim Laporan PDF Rekap Bulanan Guru/TU via WhatsApp (Fonnte)**
+- Menambahkan `FonnteService::sendDocument()` untuk mengirim lampiran file PDF melalui Fonnte API.
+- Menambahkan generator PDF server-side (`barryvdh/laravel-dompdf`) di `LaporanGuruTuController`.
+- Menambahkan tombol **"Kirim WA (PDF)"** di menu **Rekap Bulanan Guru/TU** agar Admin & Co-Admin dapat mengirim file PDF laporan langsung ke nomor WhatsApp tujuan.
+
+---
+
 ## v1.4 (2026-12-03) — Minor Release
 **Penyederhanaan Kolom Export Laporan Bulanan Guru/TU**
 - Menghapus kolom `Terlambat` dan `Alpa` dari hasil Export PDF dan Excel laporan rekap bulanan Guru/TU.

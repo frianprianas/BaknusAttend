@@ -12,6 +12,7 @@
         "laravel/tinker": "^2.10.1",
         "predis/predis": "^2.0",
         "aws/aws-sdk-php": "^3.0",
+        "barryvdh/laravel-dompdf": "^3.1",
         "laravel-notification-channels/webpush": "^10.0"
     },
     "require-dev": {

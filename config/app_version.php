@@ -1,9 +1,20 @@
 <?php
 
 return [
-    'version' => '1.4',
+    'version' => '1.5',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.5',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Kirim Laporan PDF Rekap Bulanan Guru/TU via WhatsApp (Fonnte)',
+            'changes' => [
+                'Menambahkan dukungan kirim file/dokumen PDF di FonnteService::sendDocument().',
+                'Menambahkan generator PDF server-side (barryvdh/laravel-dompdf) pada LaporanGuruTuController.',
+                'Menambahkan tombol "Kirim WA (PDF)" pada menu Rekap Bulanan Guru/TU untuk langsung mengirim laporan PDF ke nomor WhatsApp tujuan.',
+            ],
+        ],
         [
             'version' => '1.4',
             'type' => 'Minor',

@@ -149,6 +149,7 @@
 </head>
 <body>
 
+    @if(empty($isPdf))
     <!-- Tombol Cetak / Back untuk Mode Browser -->
     <div class="no-print" style="margin-bottom: 15px; text-align: right;">
         <button onclick="window.print()" style="background: #1e3a8a; color: white; border: none; padding: 8px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">
@@ -158,12 +159,13 @@
             ✖ Tutup
         </button>
     </div>
+    @endif
 
     <!-- Kop Surat -->
     <table class="header-table">
         <tr>
             <td style="width: 80px; text-align: center;">
-                <img src="https://smk.baktinusantara666.sch.id/wp-content/uploads/2021/04/logo-666.png" class="logo" alt="Logo SMK 666" onerror="this.style.display='none'">
+                <img src="{{ !empty($isPdf) ? public_path('images/logo_BG.png') : 'https://smk.baktinusantara666.sch.id/wp-content/uploads/2021/04/logo-666.png' }}" class="logo" alt="Logo SMK 666" onerror="this.style.display='none'">
             </td>
             <td>
                 <div class="school-title">SMK BHAKTI NUSANTARA 666</div>
@@ -177,13 +179,15 @@
         LAPORAN REKAPITULASI KEHADIRAN GURU & STAFF TU
     </div>
 
-    <div class="meta-info">
-        <div><b>Bulan :</b> {{ $namaBulan }}</div>
-        <div><b>Tahun :</b> {{ $year }}</div>
-        <div><b>Jumlah Hari Aktif :</b> {{ $effectiveDays }} Hari</div>
-        <div><b>Jabatan :</b> {{ $roleFilter === 'all' ? 'Semua (Guru & TU)' : $roleFilter }}</div>
-        <div><b>Total Pegawai :</b> {{ count($rekapData) }} Orang</div>
-    </div>
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
+        <tr>
+            <td style="padding: 7px 10px;"><b>Bulan :</b> {{ $namaBulan }}</td>
+            <td style="padding: 7px 10px;"><b>Tahun :</b> {{ $year }}</td>
+            <td style="padding: 7px 10px;"><b>Jumlah Hari Aktif :</b> {{ $effectiveDays }} Hari</td>
+            <td style="padding: 7px 10px;"><b>Jabatan :</b> {{ $roleFilter === 'all' ? 'Semua (Guru & TU)' : $roleFilter }}</td>
+            <td style="padding: 7px 10px;"><b>Total Pegawai :</b> {{ count($rekapData) }} Orang</td>
+        </tr>
+    </table>
 
     <!-- Tabel Rekap -->
     <table class="data-table">
@@ -241,6 +245,7 @@
         Dibuat otomatis oleh sistem BaknusAttend
     </div>
 
+    @if(empty($isPdf))
     <script>
         // Otomatis picu dialog print setelah halaman selesai dimuat
         window.addEventListener('load', function() {
@@ -249,5 +254,6 @@
             }, 500);
         });
     </script>
+    @endif
 </body>
 </html>

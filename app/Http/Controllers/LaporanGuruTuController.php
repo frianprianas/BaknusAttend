@@ -113,6 +113,24 @@ class LaporanGuruTuController extends Controller
         ];
     }
 
+    public function generatePdfBytes(int $month, int $year, string $roleFilter = 'all'): array
+    {
+        $data = $this->buildRekapData($month, $year, $roleFilter);
+        $data['isPdf'] = true;
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('laporan.rekap-guru-tu-print', $data)
+            ->setPaper('a4', 'landscape');
+
+        $namaBulan = $data['namaBulan'];
+        $fileName = "Rekap_Kehadiran_GuruTU_{$namaBulan}_{$year}.pdf";
+
+        return [
+            'bytes' => $pdf->output(),
+            'fileName' => $fileName,
+            'data' => $data,
+        ];
+    }
+
     /**
      * Tampilkan halaman cetak / simpan PDF laporan rekap bulanan Guru/TU
      */

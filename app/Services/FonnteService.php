@@ -8,15 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 class FonnteService
 {
-    /**
-     * Kirim pesan WhatsApp melalui Fonnte Gateway.
-     *
-     * @param string|array $targets Nomor tujuan (bisa string koma atau array)
-     * @param string $message Isi pesan
-     * @param string|null $token Custom token Fonnte (opsional)
-     * @return array
-     */
-    public static function sendMessage($targets, string $message, ?string $token = null): array
+    private static function prepareRequest($targets, ?string $token = null): array
     {
         $setting = SchoolSetting::first();
         $apiToken = $token ?: ($setting?->fonnte_token ?: config('services.fonnte.token'));
@@ -24,12 +16,11 @@ class FonnteService
         if (empty($apiToken)) {
             Log::warning('FonnteService: Token API Fonnte belum dikonfigurasi.');
             return [
-                'success' => false,
+                'ok' => false,
                 'message' => 'Token API Fonnte belum dikonfigurasi di pengaturan atau .env.',
             ];
         }
 
-        // Normalisasi nomor tujuan
         if (is_array($targets)) {
             $targets = implode(',', $targets);
         }
@@ -43,20 +34,41 @@ class FonnteService
         if (empty($cleanTargets)) {
             Log::warning('FonnteService: Nomor tujuan WhatsApp kosong.');
             return [
-                'success' => false,
+                'ok' => false,
                 'message' => 'Nomor tujuan WhatsApp belum diisi.',
             ];
         }
 
-        $apiUrl = config('services.fonnte.url', 'https://api.fonnte.com/send');
+        return [
+            'ok' => true,
+            'token' => $apiToken,
+            'targets' => $cleanTargets,
+            'url' => config('services.fonnte.url', 'https://api.fonnte.com/send'),
+        ];
+    }
+
+    /**
+     * Kirim pesan WhatsApp melalui Fonnte Gateway.
+     *
+     * @param string|array $targets Nomor tujuan (bisa string koma atau array)
+     * @param string $message Isi pesan
+     * @param string|null $token Custom token Fonnte (opsional)
+     * @return array
+     */
+    public static function sendMessage($targets, string $message, ?string $token = null): array
+    {
+        $prep = self::prepareRequest($targets, $token);
+        if (!$prep['ok']) {
+            return ['success' => false, 'message' => $prep['message']];
+        }
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => $apiToken,
+                'Authorization' => $prep['token'],
             ])
             ->timeout(25)
-            ->post($apiUrl, [
-                'target'      => $cleanTargets,
+            ->post($prep['url'], [
+                'target'      => $prep['targets'],
                 'message'     => $message,
                 'countryCode' => '62',
             ]);
@@ -64,7 +76,7 @@ class FonnteService
             $result = $response->json();
 
             if ($response->successful() && ($result['status'] ?? false)) {
-                Log::info("FonnteService: Pesan WhatsApp berhasil dikirim ke {$cleanTargets}");
+                Log::info("FonnteService: Pesan WhatsApp berhasil dikirim ke {$prep['targets']}");
                 return [
                     'success'  => true,
                     'message'  => 'Pesan WhatsApp berhasil dikirim.',
@@ -73,7 +85,7 @@ class FonnteService
             }
 
             $reason = $result['reason'] ?? $result['message'] ?? 'Gagal mengirim pesan via Fonnte.';
-            Log::error("FonnteService: Gagal kirim WA ke {$cleanTargets}. Alasan: {$reason}");
+            Log::error("FonnteService: Gagal kirim WA ke {$prep['targets']}. Alasan: {$reason}");
 
             return [
                 'success'  => false,
@@ -82,6 +94,57 @@ class FonnteService
             ];
         } catch (\Throwable $e) {
             Log::error("FonnteService Exception: " . $e->getMessage());
+            return [
+                'success' => false,
+                'message' => 'Koneksi ke gateway Fonnte error: ' . $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Kirim dokumen/PDF WhatsApp melalui Fonnte Gateway.
+     */
+    public static function sendDocument($targets, string $message, string $fileContent, string $fileName, ?string $token = null): array
+    {
+        $prep = self::prepareRequest($targets, $token);
+        if (!$prep['ok']) {
+            return ['success' => false, 'message' => $prep['message']];
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $prep['token'],
+            ])
+            ->timeout(35)
+            ->attach('file', $fileContent, $fileName)
+            ->post($prep['url'], [
+                'target'      => $prep['targets'],
+                'message'     => $message,
+                'filename'    => $fileName,
+                'countryCode' => '62',
+            ]);
+
+            $result = $response->json();
+
+            if ($response->successful() && ($result['status'] ?? false)) {
+                Log::info("FonnteService: Dokumen {$fileName} berhasil dikirim ke {$prep['targets']}");
+                return [
+                    'success'  => true,
+                    'message'  => "Dokumen {$fileName} berhasil dikirim via WhatsApp.",
+                    'response' => $result,
+                ];
+            }
+
+            $reason = $result['reason'] ?? $result['message'] ?? 'Gagal mengirim dokumen via Fonnte.';
+            Log::error("FonnteService: Gagal kirim dokumen WA ke {$prep['targets']}. Alasan: {$reason}");
+
+            return [
+                'success'  => false,
+                'message'  => $reason,
+                'response' => $result,
+            ];
+        } catch (\Throwable $e) {
+            Log::error("FonnteService Document Exception: " . $e->getMessage());
             return [
                 'success' => false,
                 'message' => 'Koneksi ke gateway Fonnte error: ' . $e->getMessage(),
