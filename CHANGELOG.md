@@ -6,6 +6,12 @@ Aturan Versioning:
 
 ---
 
+## v1.4 (2026-12-03) — Minor Release
+**Penyederhanaan Kolom Export Laporan Bulanan Guru/TU**
+- Menghapus kolom `Terlambat` dan `Alpa` dari hasil Export PDF dan Excel laporan rekap bulanan Guru/TU.
+
+---
+
 ## v1.3 (2026-12-03) — Minor Release
 **Penyesuaian Format & Urutan Laporan Rekap Bulanan Guru/TU**
 - Membatasi nilai persentase kehadiran maksimal `100%` di tabel rekap dan export PDF/Excel.

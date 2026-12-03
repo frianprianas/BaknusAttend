@@ -195,12 +195,10 @@
                 <th style="width: 70px;">Jabatan</th>
                 <th style="width: 70px;">Hadir Sekolah</th>
                 <th style="width: 70px;">Dinas Luar</th>
-                <th style="width: 70px;">Terlambat</th>
                 <th style="width: 70px;">Total Hadir</th>
-                <th style="width: 50px;">Sakit</th>
-                <th style="width: 50px;">Izin</th>
-                <th style="width: 50px;">Alpa</th>
-                <th style="width: 80px;">% Kehadiran</th>
+                <th style="width: 55px;">Sakit</th>
+                <th style="width: 55px;">Izin</th>
+                <th style="width: 85px;">% Kehadiran</th>
             </tr>
         </thead>
         <tbody>
@@ -216,11 +214,9 @@
                     </td>
                     <td>{{ $row['hadir_sekolah'] }}</td>
                     <td>{{ $row['hadir_dl'] }}</td>
-                    <td>{{ $row['terlambat'] }}</td>
                     <td><b>{{ $row['total_hadir'] }}</b></td>
                     <td>{{ $row['sakit'] }}</td>
                     <td>{{ $row['izin'] }}</td>
-                    <td>{{ $row['alpa'] }}</td>
                     <td>
                         <span class="badge {{ $row['persentase'] >= 80 ? 'badge-success' : ($row['persentase'] >= 50 ? 'badge-warning' : 'badge-danger') }}">
                             {{ $row['persentase'] }}%
@@ -229,7 +225,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="12" style="padding: 20px; color: #94a3b8;">
+                    <td colspan="10" style="padding: 20px; color: #94a3b8;">
                         Tidak ada data pegawai untuk periode ini.
                     </td>
                 </tr>

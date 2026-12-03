@@ -1,9 +1,18 @@
 <?php
 
 return [
-    'version' => '1.3',
+    'version' => '1.4',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.4',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Penyederhanaan Kolom Export Laporan Bulanan Guru/TU',
+            'changes' => [
+                'Menghapus kolom Terlambat dan Alpa dari hasil Export PDF dan Excel laporan rekap bulanan Guru/TU.',
+            ],
+        ],
         [
             'version' => '1.3',
             'type' => 'Minor',
