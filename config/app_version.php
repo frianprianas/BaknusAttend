@@ -1,9 +1,19 @@
 <?php
 
 return [
-    'version' => '1.6',
+    'version' => '1.7',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.7',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Sinkronisasi Status Aktif Guru/TU pada Laporan WA Harian Kepsek',
+            'changes' => [
+                'Mengecualikan Guru/TU yang berstatus nonaktif dari perhitungan dan daftar laporan WA harian Kepala Sekolah.',
+                'Membatasi persentase kehadiran pada laporan WA harian maksimal 100%.',
+            ],
+        ],
         [
             'version' => '1.6',
             'type' => 'Minor',

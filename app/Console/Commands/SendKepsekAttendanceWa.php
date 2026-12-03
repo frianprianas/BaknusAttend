@@ -67,6 +67,7 @@ class SendKepsekAttendanceWa extends Command
         // 3. Ambil Seluruh Dewan Guru & Staff TU Aktif
         $users = User::whereIn('role', ['Guru', 'TU'])
             ->where('role', '!=', 'Test')
+            ->where('is_active', true)
             ->orderBy('role', 'asc')
             ->orderBy('name', 'asc')
             ->get();
@@ -129,7 +130,7 @@ class SendKepsekAttendanceWa extends Command
         // 5. Kalkulasi Statistik
         $totalPersonel = $users->count();
         $totalHadir = count($listHadir);
-        $persenHadir = $totalPersonel > 0 ? round(($totalHadir / $totalPersonel) * 100, 1) : 0;
+        $persenHadir = $totalPersonel > 0 ? min(100, round(($totalHadir / $totalPersonel) * 100, 1)) : 0;
 
         $countRfid  = count(array_filter($listHadir, fn($i) => $i['metode'] === 'Mesin RFID'));
         $countFoto  = count(array_filter($listHadir, fn($i) => $i['metode'] === 'Foto App'));

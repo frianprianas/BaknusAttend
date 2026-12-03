@@ -6,6 +6,13 @@ Aturan Versioning:
 
 ---
 
+## v1.7 (2026-12-03) — Minor Release
+**Sinkronisasi Status Aktif Guru/TU pada Laporan WA Harian Kepsek**
+- Menambahkan filter `is_active = true` pada command `app:send-kepsek-attendance-wa` (`SendKepsekAttendanceWa`) agar Guru/TU yang dinonaktifkan tidak ikut terhitung di laporan WA harian.
+- Membatasi persentase kehadiran harian maksimal `100%`.
+
+---
+
 ## v1.6 (2026-12-03) — Minor Release
 **Kirim Link Laporan PDF Aman Tanpa Login via WhatsApp (Signed URL)**
 - Mengubah tombol **Kirim WA (Link PDF)** pada Rekap Bulanan Guru/TU agar mengirimkan link bertanda tangan (`URL::temporarySignedRoute`, berlaku 7 hari) melalui `FonnteService::sendMessage()`.
