@@ -68,6 +68,11 @@
                 Catatan : Ini adalah laporan Kehadiran versi Aplikasi, Jika Guru/TU tidak merekam dirinya dalam sistem maka data tidak dapat terekap.
             </td>
         </tr>
+        <tr>
+            <td colspan="12" style="border: none; text-align: right; color: #64748b; font-style: italic; padding-top: 10px;">
+                Dibuat otomatis oleh sistem BaknusAttend
+            </td>
+        </tr>
     </table>
 </body>
 </html>

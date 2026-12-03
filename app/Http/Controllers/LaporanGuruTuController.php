@@ -35,7 +35,10 @@ class LaporanGuruTuController extends Controller
         if ($roleFilter !== 'all') {
             $query->where('role', $roleFilter);
         }
-        $users = $query->orderBy('name', 'asc')->get();
+        $users = $query
+            ->orderByRaw("CASE WHEN role = 'Guru' THEN 0 WHEN role = 'TU' THEN 1 ELSE 2 END ASC")
+            ->orderBy('name', 'asc')
+            ->get();
 
         $rekapData = [];
         foreach ($users as $user) {
@@ -80,7 +83,7 @@ class LaporanGuruTuController extends Controller
             $izinCount = $izins->whereNotIn('tipe', ['Sakit'])->count();
 
             $alpaCount = max(0, $effectiveDays - $totalHadir - $sakitCount - $izinCount);
-            $persentase = $effectiveDays > 0 ? round(($totalHadir / $effectiveDays) * 100, 1) : 0;
+            $persentase = $effectiveDays > 0 ? min(100, round(($totalHadir / $effectiveDays) * 100, 1)) : 0;
 
             $rekapData[] = [
                 'user' => $user,

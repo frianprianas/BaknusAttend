@@ -41,6 +41,7 @@ class KehadiranGuruTuMonthlyResource extends Resource
         return parent::getEloquentQuery()
             ->whereIn('role', ['Guru', 'TU'])
             ->where('is_active', true)
+            ->orderByRaw("CASE WHEN role = 'Guru' THEN 0 WHEN role = 'TU' THEN 1 ELSE 2 END ASC")
             ->orderBy('name', 'asc');
     }
 
@@ -135,7 +136,7 @@ class KehadiranGuruTuMonthlyResource extends Resource
                             $sakitCount = $izins->where('tipe', 'Sakit')->count();
                             $izinCount  = $izins->whereNotIn('tipe', ['Sakit'])->count();
                             
-                            $persen = $activeDays > 0 ? round(($totalHadir / $activeDays) * 100) : 0;
+                            $persen = $activeDays > 0 ? min(100, round(($totalHadir / $activeDays) * 100)) : 0;
                             $colorText = $persen >= 80 ? 'text-success-700' : ($persen >= 50 ? 'text-warning-700' : 'text-danger-700');
                             $colorBar  = $persen >= 80 ? 'bg-success-500' : ($persen >= 50 ? 'bg-warning-500' : 'bg-danger-500');
                             

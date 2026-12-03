@@ -1,9 +1,20 @@
 <?php
 
 return [
-    'version' => '1.2',
+    'version' => '1.3',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.3',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Penyesuaian Format & Urutan Laporan Rekap Bulanan Guru/TU',
+            'changes' => [
+                'Membatasi persentase kehadiran maksimal 100% pada tampilan tabel dan hasil export laporan.',
+                'Mengurutkan daftar laporan mulai dari Guru terlebih dahulu lalu diikuti Staff TU secara alfabetis.',
+                'Menghapus blok tanda tangan dan menggantinya dengan keterangan: "Dibuat otomatis oleh sistem BaknusAttend".',
+            ],
+        ],
         [
             'version' => '1.2',
             'type' => 'Minor',

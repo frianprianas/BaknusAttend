@@ -241,25 +241,9 @@
         <b>Catatan :</b> Ini adalah laporan Kehadiran versi Aplikasi, Jika Guru/TU tidak merekam dirinya dalam sistem maka data tidak dapat terekap.
     </div>
 
-    <!-- Tanda Tangan -->
-    <table class="signature-table">
-        <tr>
-            <td>
-                Mengetahui,<br>
-                <b>Kepala Sekolah</b>
-                <div class="signature-space"></div>
-                <b><u>Drs. H. Teteng Mulyana, M.M.</u></b><br>
-                NIPY. 19680315 199303 1 004
-            </td>
-            <td>
-                Bandung, {{ date('d') }} {{ $namaBulan }} {{ $year }}<br>
-                <b>Admin Kepegawaian / TU</b>
-                <div class="signature-space"></div>
-                <b><u>{{ auth()->user()->name ?? 'Administrator' }}</u></b><br>
-                BaknusAttend Official Report
-            </td>
-        </tr>
-    </table>
+    <div style="margin-top: 20px; text-align: right; font-size: 10px; color: #64748b; font-style: italic;">
+        Dibuat otomatis oleh sistem BaknusAttend
+    </div>
 
     <script>
         // Otomatis picu dialog print setelah halaman selesai dimuat

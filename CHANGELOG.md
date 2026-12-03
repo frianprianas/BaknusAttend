@@ -6,6 +6,14 @@ Aturan Versioning:
 
 ---
 
+## v1.3 (2026-12-03) — Minor Release
+**Penyesuaian Format & Urutan Laporan Rekap Bulanan Guru/TU**
+- Membatasi nilai persentase kehadiran maksimal `100%` di tabel rekap dan export PDF/Excel.
+- Menyusun urutan laporan mulai dari `Guru` terlebih dahulu lalu `TU` di bawahnya.
+- Menghapus kolom tanda tangan pada laporan PDF dan menampilkan footer *"Dibuat otomatis oleh sistem BaknusAttend"*.
+
+---
+
 ## v1.2 (2026-12-03) — Minor Release
 **Status Aktif / Nonaktif Guru & TU pada Manajemen User & Rekap Laporan**
 - Menambahkan toggle **Aktif/Nonaktif** (`is_active`) pada menu Manajemen User (tabel & form edit).
