@@ -1,9 +1,19 @@
 <?php
 
 return [
-    'version' => '1.5',
+    'version' => '1.6',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.6',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Kirim Link Laporan PDF Aman Tanpa Login via WhatsApp (Signed URL)',
+            'changes' => [
+                'Mengubah pengiriman laporan WhatsApp menggunakan Signed URL sementara (berlaku 7 hari) agar tetap berjalan pada paket Fonnte tanpa fitur attachment.',
+                'Penerima WhatsApp dapat langsung membuka/mengunduh PDF laporan tanpa perlu login ke BaknusAttend.',
+            ],
+        ],
         [
             'version' => '1.5',
             'type' => 'Minor',

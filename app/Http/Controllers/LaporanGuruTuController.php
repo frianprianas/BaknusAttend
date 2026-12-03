@@ -132,6 +132,26 @@ class LaporanGuruTuController extends Controller
     }
 
     /**
+     * Unduh / tampilkan PDF Rekap Bulanan Guru/TU melalui Signed URL (tanpa perlu login)
+     */
+    public function downloadSignedPdf(Request $request)
+    {
+        $month = (int) ($request->query('bulan') ?? now()->format('m'));
+        $year = (int) ($request->query('tahun') ?? now()->format('Y'));
+        $roleFilter = $request->query('role') ?? 'all';
+
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdfResult = $this->generatePdfBytes($month, $year, $roleFilter);
+            return response($pdfResult['bytes'], 200, [
+                'Content-Type' => 'application/pdf',
+                'Content-Disposition' => 'inline; filename="' . $pdfResult['fileName'] . '"',
+            ]);
+        }
+
+        return view('laporan.rekap-guru-tu-print', $this->buildRekapData($month, $year, $roleFilter));
+    }
+
+    /**
      * Tampilkan halaman cetak / simpan PDF laporan rekap bulanan Guru/TU
      */
     public function print(Request $request)

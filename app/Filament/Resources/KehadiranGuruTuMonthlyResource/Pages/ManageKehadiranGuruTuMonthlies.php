@@ -3,13 +3,13 @@
 namespace App\Filament\Resources\KehadiranGuruTuMonthlyResource\Pages;
 
 use App\Filament\Resources\KehadiranGuruTuMonthlyResource;
-use App\Http\Controllers\LaporanGuruTuController;
 use App\Services\FonnteService;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
 
 class ManageKehadiranGuruTuMonthlies extends ManageRecords
 {
@@ -55,11 +55,11 @@ class ManageKehadiranGuruTuMonthlies extends ManageRecords
                 ->openUrlInNewTab(),
 
             Actions\Action::make('sendWhatsappPdf')
-                ->label('Kirim WA (PDF)')
+                ->label('Kirim WA (Link PDF)')
                 ->icon('heroicon-o-paper-airplane')
                 ->color('warning')
-                ->modalHeading('Kirim Laporan PDF via WhatsApp (Fonnte)')
-                ->modalDescription('Laporan rekap bulanan Guru/TU sesuai filter bulan, tahun, dan jabatan akan dibuat dalam format PDF lalu dikirim ke nomor WhatsApp tujuan.')
+                ->modalHeading('Kirim Link Laporan PDF via WhatsApp (Fonnte)')
+                ->modalDescription('Sistem akan membuat link aman (berlaku 7 hari, dapat dibuka tanpa login) menuju file PDF laporan rekap bulanan Guru/TU lalu mengirimkannya via WhatsApp.')
                 ->form([
                     Forms\Components\TextInput::make('target')
                         ->label('Nomor WhatsApp Tujuan')
@@ -74,44 +74,42 @@ class ManageKehadiranGuruTuMonthlies extends ManageRecords
                             $tahun = (int) ($formDate['tahun']['value'] ?? now()->format('Y'));
                             Carbon::setLocale('id');
                             $namaBulan = Carbon::create($tahun, $bulan, 1)->translatedFormat('F');
-                            return "Berikut terlampir Laporan Rekapitulasi Kehadiran Guru & Staff TU Bulan {$namaBulan} {$tahun} dari sistem BaknusAttend.";
+                            return "Berikut link Laporan Rekapitulasi Kehadiran Guru & Staff TU Bulan {$namaBulan} {$tahun} dari sistem BaknusAttend:";
                         })
                         ->required(),
                 ])
                 ->action(function (array $data): void {
-                    if (!class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
-                        Notification::make()
-                            ->title('Library PDF belum terpasang')
-                            ->body('Jalankan "composer install" di server agar barryvdh/laravel-dompdf aktif.')
-                            ->danger()
-                            ->send();
-                        return;
-                    }
-
                     $formDate = $this->tableFilters ?? [];
                     $bulan = (int) ($formDate['bulan']['value'] ?? request()->query('tableFilters')['bulan']['value'] ?? now()->format('m'));
                     $tahun = (int) ($formDate['tahun']['value'] ?? request()->query('tableFilters')['tahun']['value'] ?? now()->format('Y'));
                     $role = $formDate['role']['value'] ?? request()->query('tableFilters')['role']['value'] ?? 'all';
 
-                    $controller = app(LaporanGuruTuController::class);
-                    $pdfResult = $controller->generatePdfBytes($bulan, $tahun, $role);
+                    $signedUrl = URL::temporarySignedRoute(
+                        'laporan.rekap-guru-tu.signed-pdf',
+                        now()->addDays(7),
+                        [
+                            'bulan' => $bulan,
+                            'tahun' => $tahun,
+                            'role'  => $role,
+                        ]
+                    );
 
-                    $res = FonnteService::sendDocument(
+                    $fullMessage = trim($data['message']) . "\n\n📄 *Buka / Unduh Laporan PDF:*\n{$signedUrl}\n\n_(Link berlaku selama 7 hari dan dapat dibuka langsung tanpa login BaknusAttend)_";
+
+                    $res = FonnteService::sendMessage(
                         $data['target'],
-                        $data['message'],
-                        $pdfResult['bytes'],
-                        $pdfResult['fileName']
+                        $fullMessage
                     );
 
                     if ($res['success']) {
                         Notification::make()
-                            ->title('Laporan PDF Terkirim')
+                            ->title('Link Laporan PDF Terkirim')
                             ->body($res['message'])
                             ->success()
                             ->send();
                     } else {
                         Notification::make()
-                            ->title('Gagal Mengirim PDF ke WhatsApp')
+                            ->title('Gagal Mengirim ke WhatsApp')
                             ->body($res['message'])
                             ->danger()
                             ->send();

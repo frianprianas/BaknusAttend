@@ -23,3 +23,8 @@ Route::post('/push/subscribe', [\App\Http\Controllers\PushNotificationController
 // Route Cetak & Export Rekap Kehadiran Guru/TU Khusus Admin
 Route::get('/admin/rekap-guru-tu/print', [\App\Http\Controllers\LaporanGuruTuController::class, 'print'])->name('admin.rekap-guru-tu.print');
 Route::get('/admin/rekap-guru-tu/export-csv', [\App\Http\Controllers\LaporanGuruTuController::class, 'exportCsv'])->name('admin.rekap-guru-tu.export-csv');
+
+// Route Signed Link Laporan PDF (dapat dibuka penerima WA tanpa login, dilindungi tanda tangan URL)
+Route::get('/laporan/rekap-guru-tu/pdf', [\App\Http\Controllers\LaporanGuruTuController::class, 'downloadSignedPdf'])
+    ->name('laporan.rekap-guru-tu.signed-pdf')
+    ->middleware('signed');

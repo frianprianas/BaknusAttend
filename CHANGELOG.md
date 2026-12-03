@@ -6,6 +6,13 @@ Aturan Versioning:
 
 ---
 
+## v1.6 (2026-12-03) — Minor Release
+**Kirim Link Laporan PDF Aman Tanpa Login via WhatsApp (Signed URL)**
+- Mengubah tombol **Kirim WA (Link PDF)** pada Rekap Bulanan Guru/TU agar mengirimkan link bertanda tangan (`URL::temporarySignedRoute`, berlaku 7 hari) melalui `FonnteService::sendMessage()`.
+- Penerima pesan WhatsApp dapat langsung membuka/mengunduh file PDF laporan tanpa perlu login ke BaknusAttend, aman dari perubahan parameter URL.
+
+---
+
 ## v1.5 (2026-12-03) — Minor Release
 **Kirim Laporan PDF Rekap Bulanan Guru/TU via WhatsApp (Fonnte)**
 - Menambahkan `FonnteService::sendDocument()` untuk mengirim lampiran file PDF melalui Fonnte API.
