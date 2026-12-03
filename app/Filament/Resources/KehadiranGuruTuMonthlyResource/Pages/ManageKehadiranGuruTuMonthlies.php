@@ -94,7 +94,10 @@ class ManageKehadiranGuruTuMonthlies extends ManageRecords
                         ]
                     );
 
-                    $fullMessage = trim($data['message']) . "\n\n📄 *Buka / Unduh Laporan PDF:*\n{$signedUrl}\n\n_(Link berlaku selama 7 hari dan dapat dibuka langsung tanpa login BaknusAttend)_";
+                    $fullMessage = trim($data['message'])
+                        . "\n\n📄 *Buka / Unduh Laporan PDF:*\n{$signedUrl}\n\n"
+                        . "_(Link berlaku selama 7 hari dan dapat dibuka langsung tanpa login BaknusAttend)_\n\n"
+                        . "Anda bisa gunakan presensi kehadiran menggunakan mesin RFID / TAP Kartu guru atau di Aplikasi BaknusAttend (https://baknusattend.smkbn666.sch.id) bisa menggunakan Selfie Photo atau Tap Langsung Kartu ke HP (khusus Android support NFC).";
 
                     $res = FonnteService::sendMessage(
                         $data['target'],

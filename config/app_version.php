@@ -1,9 +1,18 @@
 <?php
 
 return [
-    'version' => '1.8',
+    'version' => '1.9',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.9',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Penambahan Caption Panduan Presensi pada Pesan WA Rekap Link PDF',
+            'changes' => [
+                'Menambahkan informasi cara presensi (mesin RFID/TAP Kartu, Selfie Photo, dan Tap NFC di HP Android melalui BaknusAttend) pada pesan WhatsApp link PDF.',
+            ],
+        ],
         [
             'version' => '1.8',
             'type' => 'Minor',

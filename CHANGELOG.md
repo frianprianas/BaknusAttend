@@ -6,6 +6,12 @@ Aturan Versioning:
 
 ---
 
+## v1.9 (2026-12-03) — Minor Release
+**Penambahan Caption Panduan Presensi pada Pesan WA Rekap Link PDF**
+- Menambahkan caption panduan cara presensi (mesin RFID/TAP Kartu, Selfie Photo, dan Tap NFC di HP Android melalui `https://baknusattend.smkbn666.sch.id`) pada pesan WhatsApp link PDF manual maupun otomatis tanggal 4.
+
+---
+
 ## v1.8 (2026-12-03) — Minor Release
 **Pengiriman Otomatis Rekap Bulanan Guru/TU Setiap Tanggal 4 Pukul 08:00**
 - Menambahkan command `app:send-monthly-rekap-wa` yang dijadwalkan otomatis di `routes/console.php` setiap tanggal **4 pukul 08:00 WIB** (`monthlyOn(4, '08:00')`).

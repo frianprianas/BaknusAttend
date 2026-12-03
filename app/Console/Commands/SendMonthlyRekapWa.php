@@ -67,6 +67,7 @@ class SendMonthlyRekapWa extends Command
         $msg .= "━━━━━━━━━━━━━━━━━━━━\n\n";
         $msg .= "📄 *Buka / Unduh Laporan PDF:*\n{$signedUrl}\n\n";
         $msg .= "_(Link berlaku selama 7 hari dan dapat dibuka langsung tanpa login BaknusAttend)_\n\n";
+        $msg .= "Anda bisa gunakan presensi kehadiran menggunakan mesin RFID / TAP Kartu guru atau di Aplikasi BaknusAttend (https://baknusattend.smkbn666.sch.id) bisa menggunakan Selfie Photo atau Tap Langsung Kartu ke HP (khusus Android support NFC).\n\n";
         $msg .= "_Catatan: Ini adalah laporan Kehadiran versi Aplikasi, Jika Guru/TU tidak merekam dirinya dalam sistem maka data tidak dapat terekap._\n";
         $msg .= "_Dibuat otomatis oleh sistem BaknusAttend._";
 
