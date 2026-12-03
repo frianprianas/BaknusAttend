@@ -90,6 +90,11 @@ class UserResource extends Resource
                     ->label('Jabatan: Kepala Sekolah (Kepsek)')
                     ->helperText('Aktifkan jika guru/staff ini menjabat sebagai Kepala Sekolah agar dapat melihat menu Laporan.')
                     ->default(false),
+
+                Forms\Components\Toggle::make('is_active')
+                    ->label('Status Pegawai Aktif')
+                    ->helperText('Jika dinonaktifkan, user tidak dapat masuk aplikasi dan tidak ikut terekap pada laporan bulanan Guru/TU.')
+                    ->default(true),
             ]);
     }
 
@@ -135,6 +140,11 @@ class UserResource extends Resource
                     ->sortable()
                     ->tooltip('Status Kepala Sekolah'),
 
+                Tables\Columns\ToggleColumn::make('is_active')
+                    ->label('Aktif')
+                    ->sortable()
+                    ->tooltip('Aktif/Nonaktif (jika nonaktif, tidak masuk rekap laporan)'),
+
                 Tables\Columns\IconColumn::make('push_status')
                     ->label('Notif HP')
                     ->getStateUsing(fn(User $record): string => $record->pushSubscriptions()->exists() ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
@@ -155,6 +165,10 @@ class UserResource extends Resource
                         'Guru' => 'Guru',
                         'TU' => 'TU',
                     ]),
+                Tables\Filters\TernaryFilter::make('is_active')
+                    ->label('Status Aktif')
+                    ->trueLabel('Aktif')
+                    ->falseLabel('Nonaktif'),
             ])
             ->actions([
                 Tables\Actions\Action::make('sendPush')

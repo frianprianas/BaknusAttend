@@ -1,9 +1,20 @@
 <?php
 
 return [
-    'version' => '1.1',
+    'version' => '1.2',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.2',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Status Aktif / Nonaktif Guru & TU pada Manajemen User & Rekap Laporan',
+            'changes' => [
+                'Menambahkan kolom dan toggle Aktif/Nonaktif pada menu Manajemen User di Admin.',
+                'Guru/TU yang dinonaktifkan otomatis dikecualikan dari tabel Rekap Bulanan Guru/TU serta hasil Export PDF dan Excel.',
+                'User yang dinonaktifkan juga dibatasi agar tidak dapat mengakses panel aplikasi.',
+            ],
+        ],
         [
             'version' => '1.1',
             'type' => 'Minor',

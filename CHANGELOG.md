@@ -6,6 +6,14 @@ Aturan Versioning:
 
 ---
 
+## v1.2 (2026-12-03) — Minor Release
+**Status Aktif / Nonaktif Guru & TU pada Manajemen User & Rekap Laporan**
+- Menambahkan toggle **Aktif/Nonaktif** (`is_active`) pada menu Manajemen User (tabel & form edit).
+- Guru/TU yang dinonaktifkan otomatis tidak ikut terekap di tabel **Rekap Bulanan Guru/TU** serta hasil **Export PDF & Excel**.
+- User yang dinonaktifkan juga tidak dapat masuk ke dashboard panel.
+
+---
+
 ## v1.1 (2026-12-03) — Minor Release
 **Penyempurnaan Export PDF & Excel Rekap Bulanan Guru/TU**
 - Merapikan format Export Excel (`.xls`) dan Export PDF pada menu **Rekap Bulanan Guru/TU** untuk Admin & Co-Admin / Kepala Sekolah.

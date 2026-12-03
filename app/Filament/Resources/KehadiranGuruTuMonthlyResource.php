@@ -40,6 +40,7 @@ class KehadiranGuruTuMonthlyResource extends Resource
     {
         return parent::getEloquentQuery()
             ->whereIn('role', ['Guru', 'TU'])
+            ->where('is_active', true)
             ->orderBy('name', 'asc');
     }
 

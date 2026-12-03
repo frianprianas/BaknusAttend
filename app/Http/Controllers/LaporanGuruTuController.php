@@ -30,7 +30,8 @@ class LaporanGuruTuController extends Controller
         $attendanceService = new AttendanceService();
         $effectiveDays = $attendanceService->getEffectiveWorkingDays($month, $year);
 
-        $query = User::whereIn('role', ['Guru', 'TU']);
+        $query = User::whereIn('role', ['Guru', 'TU'])
+            ->where('is_active', true);
         if ($roleFilter !== 'all') {
             $query->where('role', $roleFilter);
         }

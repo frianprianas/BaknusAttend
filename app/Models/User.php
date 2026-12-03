@@ -30,6 +30,7 @@ class User extends Authenticatable implements FilamentUser
         'face_reference',
         'target_hari_kerja',
         'is_kepsek',
+        'is_active',
     ];
 
     public function attendances()
@@ -57,6 +58,8 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_kepsek' => 'boolean',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -83,8 +86,8 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        // Izinkan semua yang login untuk masuk ke dasbor (Filament v3 requirement)
-        return true;
+        // Hanya user aktif yang diizinkan masuk ke dasbor
+        return $this->is_active ?? true;
     }
 
     /**
