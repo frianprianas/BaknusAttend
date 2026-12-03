@@ -178,10 +178,11 @@
     </div>
 
     <div class="meta-info">
-        <div><b>Periode:</b> {{ $namaBulan }} {{ $year }}</div>
-        <div><b>Hari Kerja Efektif:</b> {{ $effectiveDays }} Hari</div>
-        <div><b>Filter Jabatan:</b> {{ $roleFilter === 'all' ? 'Semua Pegawai (Guru & TU)' : $roleFilter }}</div>
-        <div><b>Total Pegawai:</b> {{ count($rekapData) }} Orang</div>
+        <div><b>Bulan :</b> {{ $namaBulan }}</div>
+        <div><b>Tahun :</b> {{ $year }}</div>
+        <div><b>Jumlah Hari Aktif :</b> {{ $effectiveDays }} Hari</div>
+        <div><b>Jabatan :</b> {{ $roleFilter === 'all' ? 'Semua (Guru & TU)' : $roleFilter }}</div>
+        <div><b>Total Pegawai :</b> {{ count($rekapData) }} Orang</div>
     </div>
 
     <!-- Tabel Rekap -->
@@ -235,6 +236,10 @@
             @endforelse
         </tbody>
     </table>
+
+    <div style="margin-top: 14px; padding: 10px 14px; background-color: #fffbeb; border: 1px solid #fcd34d; border-radius: 6px; color: #92400e; font-size: 10px; line-height: 1.5;">
+        <b>Catatan :</b> Ini adalah laporan Kehadiran versi Aplikasi, Jika Guru/TU tidak merekam dirinya dalam sistem maka data tidak dapat terekap.
+    </div>
 
     <!-- Tanda Tangan -->
     <table class="signature-table">

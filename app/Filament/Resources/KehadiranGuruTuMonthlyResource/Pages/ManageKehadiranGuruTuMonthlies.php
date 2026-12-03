@@ -14,7 +14,7 @@ class ManageKehadiranGuruTuMonthlies extends ManageRecords
     {
         return [
             Actions\Action::make('printReport')
-                ->label('Cetak Laporan (PDF)')
+                ->label('Export PDF / Cetak')
                 ->icon('heroicon-o-printer')
                 ->color('primary')
                 ->url(function() {
@@ -32,7 +32,7 @@ class ManageKehadiranGuruTuMonthlies extends ManageRecords
                 ->openUrlInNewTab(),
 
             Actions\Action::make('exportCsv')
-                ->label('Export CSV / Excel')
+                ->label('Export Excel')
                 ->icon('heroicon-o-arrow-down-tray')
                 ->color('success')
                 ->url(function() {
