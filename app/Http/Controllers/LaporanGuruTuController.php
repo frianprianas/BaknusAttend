@@ -24,7 +24,7 @@ class LaporanGuruTuController extends Controller
         }
     }
 
-    private function buildRekapData(int $month, int $year, string $roleFilter): array
+    public function buildRekapData(int $month, int $year, string $roleFilter): array
     {
         Carbon::setLocale('id');
         $attendanceService = new AttendanceService();

@@ -1,9 +1,19 @@
 <?php
 
 return [
-    'version' => '1.7',
+    'version' => '1.8',
     'release_date' => '3 Desember 2026',
     'history' => [
+        [
+            'version' => '1.8',
+            'type' => 'Minor',
+            'date' => '3 Desember 2026',
+            'title' => 'Pengiriman Otomatis Rekap Bulanan Guru/TU Setiap Tanggal 4 Pukul 08:00',
+            'changes' => [
+                'Menambahkan command terjadwal app:send-monthly-rekap-wa yang berjalan otomatis setiap tanggal 4 pukul 08:00 WIB.',
+                'Mengirimkan ringkasan & link PDF (Signed URL 7 hari tanpa login) rekap kehadiran bulan sebelumnya ke WhatsApp Kepala Sekolah.',
+            ],
+        ],
         [
             'version' => '1.7',
             'type' => 'Minor',

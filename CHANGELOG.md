@@ -6,6 +6,13 @@ Aturan Versioning:
 
 ---
 
+## v1.8 (2026-12-03) — Minor Release
+**Pengiriman Otomatis Rekap Bulanan Guru/TU Setiap Tanggal 4 Pukul 08:00**
+- Menambahkan command `app:send-monthly-rekap-wa` yang dijadwalkan otomatis di `routes/console.php` setiap tanggal **4 pukul 08:00 WIB** (`monthlyOn(4, '08:00')`).
+- Mengirimkan ringkasan periode bulan sebelumnya beserta link PDF aman (Signed URL berlaku 7 hari, dapat dibuka tanpa login) ke WhatsApp Kepala Sekolah.
+
+---
+
 ## v1.7 (2026-12-03) — Minor Release
 **Sinkronisasi Status Aktif Guru/TU pada Laporan WA Harian Kepsek**
 - Menambahkan filter `is_active = true` pada command `app:send-kepsek-attendance-wa` (`SendKepsekAttendanceWa`) agar Guru/TU yang dinonaktifkan tidak ikut terhitung di laporan WA harian.
